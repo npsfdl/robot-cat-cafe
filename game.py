@@ -19,11 +19,25 @@ def muat():
 
 def rencana(peta, pesanan, algo):
     ada = [k for k in pesanan if dfs(peta, dapur, k["pos"])["jalur"]]   # DFS: cek terkurung
-    urutan = sorted(ada, key=lambda k: -urgensi(k["tunggu"], k["suhu"]))  # fuzzy: urgen dulu
-    jalur, pos = [dapur], dapur
-    for tujuan in [k["pos"] for k in urutan] + [dapur]:
-        jalur += algo(peta, pos, tujuan)["jalur"][1:]
-        pos = tujuan
+    sisa = list(ada)
+    urutan, jalur, pos = [], [dapur], dapur
+
+    while sisa:
+        # 1. Prioritaskan urgensi tertinggi (-urgensi)
+        # 2. Jika urgensi sama (misal semua 90), pilih meja dengan jarak Manhattan terdekat
+        pilih_k = min(
+            sisa,
+            key=lambda k: (
+                -urgensi(k["tunggu"], k["suhu"]),
+                abs(k["pos"][0] - pos[0]) + abs(k["pos"][1] - pos[1])
+            )
+        )
+        urutan.append(pilih_k)
+        sisa.remove(pilih_k)
+        jalur += algo(peta, pos, pilih_k["pos"])["jalur"][1:]
+        pos = pilih_k["pos"]
+
+    jalur += algo(peta, pos, dapur)["jalur"][1:]   # kembali ke dapur
     return jalur, urutan, sum(peta[r][c] for r, c in jalur[1:])
 
 # ---------- gambar pixel art ----------
