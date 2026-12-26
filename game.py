@@ -157,7 +157,8 @@ def main():
             sebelum = int(langkah)
             langkah = min(langkah + cepat*dt, len(jalur)-1)
             for p in jalur[sebelum:int(langkah)+1]:
-                naik.add(p)
+                if len(naik) < len(urutan) and p == urutan[len(naik)]["pos"]:
+                 naik.add(p)
 
         t = pg.time.get_ticks()
         layar.fill((110,70,120))
